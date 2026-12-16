@@ -1,0 +1,48 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: annual-checkin
+  profiles:
+    active: dev
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+# MyBatis-Plus 全局配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:mapper/**/*.xml
+
+# Sa-Token
+sa-token:
+  token-name: Authorization
+  timeout: 604800            # 7 天
+  active-timeout: -1
+  is-concurrent: true
+  is-share: true
+  token-style: uuid
+  is-log: false
+
+# 业务配置
+app:
+  geo:
+    radius-m: 500
+    accuracy-limit-m: 1000
+  dynamic-code:
+    period-sec: 30
+    secret: ${DYNAMIC_CODE_SECRET:annual-checkin-dev-secret-change-me}
+  rate-limit:
+    login-max-per-minute: 10

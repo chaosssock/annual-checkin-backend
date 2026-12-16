@@ -1,0 +1,22 @@
+# ---- Build output ----
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# ---- IDE ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+out/
+
+# ---- OS / misc ----
+.DS_Store
+Thumbs.db
+*.log

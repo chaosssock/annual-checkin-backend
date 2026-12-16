@@ -1,0 +1,21 @@
+# 本地开发环境：H2 MySQL 兼容模式，零外部依赖
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:annual;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:dev/schema.sql
+      data-locations: classpath:dev/data.sql
+      continue-on-error: false
+
+# dev 不启用 Redis（若本机无 Redis，自动降级为内存限流）
+app:
+  redis-enabled: false
