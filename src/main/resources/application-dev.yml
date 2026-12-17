@@ -1,20 +1,13 @@
-# 本地开发环境：H2 MySQL 兼容模式，零外部依赖
+# 本地开发环境：连接本机 MySQL
 spring:
   datasource:
-    driver-class-name: org.h2.Driver
-    url: jdbc:h2:mem:annual;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
-    username: sa
-    password:
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/annual_checkin?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
   sql:
     init:
-      mode: always
-      schema-locations: classpath:dev/schema.sql
-      data-locations: classpath:dev/data.sql
-      continue-on-error: false
+      mode: never
 
 # dev 不启用 Redis（若本机无 Redis，自动降级为内存限流）
 app:

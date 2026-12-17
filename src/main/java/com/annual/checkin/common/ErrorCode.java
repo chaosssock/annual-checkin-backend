@@ -28,7 +28,13 @@ public enum ErrorCode {
     ALREADY_CHECKED_IN(40022, "该员工已签到，无需补签"),
     LOTTERY_NO_QUOTA(40023, "该奖项名额已用完或候选池为空"),
     PRIZE_HAS_WINNERS(40024, "该奖项已有中奖记录，不可删除"),
-    AUDIT_FAILED(40025, "审核失败，状态已变更");
+    AUDIT_FAILED(40025, "审核失败，状态已变更"),
+
+    // 头像 / 祝福语
+    BAD_FILE_TYPE(40026, "仅支持 JPG / PNG / WEBP 图片"),
+    FILE_TOO_LARGE(40027, "图片大小不能超过 5MB"),
+    BAD_IMAGE(40028, "图片内容无法识别，请重新选择"),
+    SENSITIVE_CONTENT(40029, "内容包含敏感词，请修改后重试");
 
     private final int code;
     private final String message;

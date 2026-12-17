@@ -1,0 +1,41 @@
+# 测试专用：H2 内存库 + 种子数据，测试自包含，不依赖本机 MySQL/Redis。
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:annual_checkin;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;NON_KEYWORDS=YEAR
+    username: sa
+    password: ''
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:dev/schema.sql
+      data-locations: classpath:dev/data.sql
+      continue-on-error: false
+  jackson:
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+sa-token:
+  token-name: Authorization
+  timeout: 604800
+  is-concurrent: true
+  is-share: true
+  token-style: uuid
+  is-log: false
+
+app:
+  redis-enabled: false
+  dynamic-code:
+    period-sec: 30
+    secret: annual-checkin-dev-secret-change-me
+  rate-limit:
+    login-max-per-minute: 10
+  avatar:
+    dir: ./target/test-avatars

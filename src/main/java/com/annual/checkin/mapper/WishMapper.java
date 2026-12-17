@@ -5,10 +5,38 @@ import com.annual.checkin.entity.Wish;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Insert;
 
 import java.util.List;
 
 public interface WishMapper extends BaseMapper<Wish> {
+
+    /** 查询我的祝福语（每人一条，uk_event_employee）。 */
+    @Select("""
+            SELECT * FROM wishes
+            WHERE event_id = #{eventId} AND employee_id = #{employeeId}
+            LIMIT 1
+            """)
+    Wish selectMine(@Param("eventId") Long eventId, @Param("employeeId") Long employeeId);
+
+    /**
+     * 覆盖式 upsert：靠 uk_event_employee 幂等。
+     * 重新提交会重置为待审并清空驳回原因/审核人。
+     */
+    @Insert("""
+            INSERT INTO wishes (event_id, employee_id, content, status, reject_reason,
+                                reviewed_by, reviewed_at, created_at, updated_at)
+            VALUES (#{w.eventId}, #{w.employeeId}, #{w.content}, #{w.status}, NULL,
+                    NULL, NULL, #{w.createdAt}, #{w.updatedAt})
+            ON DUPLICATE KEY UPDATE
+                content = #{w.content},
+                status = #{w.status},
+                reject_reason = NULL,
+                reviewed_by = NULL,
+                reviewed_at = NULL,
+                updated_at = #{w.updatedAt}
+            """)
+    int upsertMine(@Param("w") Wish wish);
 
     /** 祝福语审核列表（含员工/部门），倒序。分页在 Service 做。 */
     @Select("""

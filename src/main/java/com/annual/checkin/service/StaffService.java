@@ -34,12 +34,25 @@ public class StaffService {
     private final DepartmentMapper departmentMapper;
     private final EventMapper eventMapper;
 
+    /** 核验码 + 到期毫秒。verify 容忍签发时间片前后各 1 片，故到第 slot+2 片起点失效。 */
+    public record IssuedCode(String content, long expireAtMillis) {}
+
     /** 生成员工核验码（供签到成功页展示）。格式 CHK:{empNo}:{base64(hmac)}。 */
     public String issueCode(Long eventId, Long employeeId) {
+        return issueWithExpiry(eventId, employeeId).content();
+    }
+
+    /** 签发核验码并给出到期时间，供员工端接口返回。 */
+    public IssuedCode issueWithExpiry(Long eventId, Long employeeId) {
         Employee emp = employeeMapper.selectById(employeeId);
         if (emp == null) throw new BizException(ErrorCode.PARAM_ERROR, "员工不存在");
-        String sig = hmac(eventId + ":" + emp.getEmpNo() + ":" + slot(System.currentTimeMillis()));
-        return CODE_PREFIX + emp.getEmpNo() + ":" + sig;
+        long now = System.currentTimeMillis();
+        long currentSlot = slot(now);
+        String sig = hmac(eventId + ":" + emp.getEmpNo() + ":" + currentSlot);
+        String code = CODE_PREFIX + emp.getEmpNo() + ":" + sig;
+        // verify 接受 nowSlot = 签发片 ±1，因此签发片+2 的起点即为真正的失效时刻
+        long expireAtMillis = (currentSlot + 2) * SLOT_MS;
+        return new IssuedCode(code, expireAtMillis);
     }
 
     /** 核验码：查验签名（当前片 ±1），返回员工签到状态。 */
