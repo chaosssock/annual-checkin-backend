@@ -65,10 +65,13 @@ public class ManualCheckinService {
         row.setOperatorId(operatorId);
         row.setRemark(remark);
         row.setIp(ip);
-        int inserted = checkinMapper.insertIdempotent(row);
-        // 并发下唯一索引冲突：重新读取
+        // 写入前已确认 existing == null，即本次不是重复补签。
+        // 不能用 insertIdempotent 返回值判断（MySQL JDBC 默认 useAffectedRows=false，
+        // ON DUPLICATE KEY UPDATE 重复时也返回 1，H2 返回 0，跨库不一致）；
+        // 也不宜用时间戳比较（H2 存库会截断纳秒精度）。写入前的 existing 检查是幂等主判据。
+        checkinMapper.insertIdempotent(row);
         Checkin saved = checkinMapper.selectByEmployee(eventId, employeeId);
-        boolean already = inserted == 0;
+        boolean already = false;
 
         if (!already) {
             String deptName = null;

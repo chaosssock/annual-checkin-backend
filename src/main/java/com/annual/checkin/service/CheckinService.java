@@ -77,6 +77,10 @@ public class CheckinService {
         }
 
         // 3. 幂等写入（唯一索引是唯一来源）
+        //    不能用 insertIdempotent 的返回值判断重复：MySQL JDBC 默认 useAffectedRows=false，
+        //    ON DUPLICATE KEY UPDATE 时返回"匹配行数"=1（H2 返回 0），跨库不一致。
+        //    改以写入前是否已存在为准，与驱动无关。
+        boolean already = checkinMapper.selectByEmployee(event.getId(), emp.getId()) != null;
         Checkin row = new Checkin();
         row.setEventId(event.getId());
         row.setEmployeeId(emp.getId());
@@ -92,7 +96,10 @@ public class CheckinService {
 
         // 4. 统一返回：重复提交返回原签到时间，不报错
         Checkin saved = checkinMapper.selectByEmployee(event.getId(), emp.getId());
-        boolean already = inserted == 0;
+        if (inserted == 0) {
+            // 并发下唯一索引兜底：写入前查不到、但被并发请求抢先写入
+            already = true;
+        }
 
         // 5. 仅首次签到广播到大屏；重复提交不重复推送。
         //    事件在事务内发布，由 ScreenEventListener 在 AFTER_COMMIT 阶段推送，回滚不会误推。
