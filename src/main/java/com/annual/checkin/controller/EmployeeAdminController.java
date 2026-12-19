@@ -93,6 +93,21 @@ public class EmployeeAdminController {
         return Result.ok(PageVO.of(total, p, s, items));
     }
 
+    /** 未签到名单（复用员工查询 checkedIn=false）。 */
+    @GetMapping("/checkins/absent")
+    public Result<PageVO<EmployeeAdminVO>> absent(
+            @RequestParam(required = false) Long deptId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        authService.requireAdminOrStaff();
+        int p = Math.max(page, 1);
+        int s = Math.min(Math.max(size, 1), 200);
+        Long eventId = authService.currentEventId();
+        long total = adminMapper.countEmployees(eventId, null, deptId, null, false);
+        List<EmployeeAdminVO> items = adminMapper.listEmployees(eventId, null, deptId, null, false, (p - 1) * s, s);
+        return Result.ok(PageVO.of(total, p, s, items));
+    }
+
     @GetMapping("/export/checkins")
     public ResponseEntity<ByteArrayResource> exportCheckins(
             @RequestParam(defaultValue = "true") boolean maskPhone, HttpServletRequest http) {
